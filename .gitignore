@@ -5,3 +5,9 @@ __pycache__/
 music_calendar.code-workspace
 legacy/
 sample_ics/
+
+.venv/
+instance/
+dist/
+.env
+test-results/

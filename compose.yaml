@@ -1,0 +1,10 @@
+services:
+  calendar:
+    build: .
+    ports:
+      - "127.0.0.1:5050:5050"
+    volumes:
+      - data:/app/instance
+      - ./sample_ics:/app/sample_ics:ro
+volumes:
+  data:

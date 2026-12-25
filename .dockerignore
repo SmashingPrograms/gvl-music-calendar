@@ -1,0 +1,10 @@
+*
+!app.py
+!events.py
+!schema.sql
+!requirements.txt
+!package*.json
+!index.html
+!vite.config.js
+!src/
+!src/**
