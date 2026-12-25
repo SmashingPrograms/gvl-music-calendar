@@ -1,0 +1,170 @@
+Music Calendar To-Do List
+=========================
+
+1. Project kickoff and team coordination
+----------------------------------------
+- Project goals
+- Introductions
+- How we can contribute
+- User stories / deliverables
+- What is the MVP feature set?
+- For Tara mostly: What kind of UX has already been done?
+- Figma link
+  - @tarabotka4@gmail.com could you add this?
+- Where and how do you wanna host it?
+  - Dad will probably get it on GCP - Google Cloud Platform
+- GitLab project
+- every 2 weeks team meeting on fridays
+- weekly small group collaboration or pairing for working on things
+
+2. Code review and developer onboarding
+---------------------------------------
+- Codevestigation of Music Calendar, see Music Calendar app investigation
+- Billy & Chris can work on writing instructions
+- get everyone to a point where they can run the software on their machine and add/modify and test
+  - Get Music Calendar up and running locally
+
+3. Local setup from the deprecated guide
+----------------------------------------
+- DEPRECATED. See https://github.com/SmashingPrograms/gvl-music-calendar/blob/main/README.md for this information now.
+- Initial setup:
+  - Clone repository
+  - Install python (see instructions provided by CG) [TBA]
+  - In command line, cd into gvl-music-calendar folder
+  - Get required packages: ```pip3 install -r requirements.txt```
+- Installing ElasticSearch (“database”):
+  - First! Make sure you have at least 10% of your disk space free. Elasticsearch will fail a node and have an empty cluster otherwise.
+    - You have too little free space on your disk. You need to move things to cloud storage and delete them from your comp.
+  - Go to the Elasticsearch (ES) downloads page
+  - Choose your platform (e.g. Mac 64-bit)
+  - enter your code directory- cd ~/code
+  - untar the ES file you downloaded
+    - tar zxvf ~/Downloads/elasticsearch-8.10.2-darwin-x86_64.tar.gz
+  - enter the directory: cd elasticsearch-8.10.2
+  - edit the config file: code ./config/elasticsearch.yml (or manually open this file using your VSCode)
+  - change the cluster.name param to music-calendar-dev
+  - start ES: bin/elasticsearch
+  - open a new terminal window (change to the elastic dir again if needed), then enter this command to create a password for your elastic user:
+    - bin/elasticsearch-reset-password -a -u elastic
+  - Copy the password when it is output on the terminal
+  - Create file, username.txt - elastic username "elastic"
+  - Create file, password.txt - elastic pw the one you copied
+- Run React frontend:
+  - Cd into frontend
+  - Npm install
+  - npm run dev
+- Running Flask server (backend):
+  - Tab 2
+  - Cd into backend
+  - python3 app.py
+
+4. Google Calendar access and troubleshooting
+---------------------------------------------
+- Connect to Google Calendar
+- Fix refresh token issue
+  - I added instructions for configuring the Google credentials to the README. If you've already done this, delete the token.json file and try again.
+- Connect to a user’s Google Calendar, without refreshing
+- In a basic sense, backend runs but had an error when trying to connect to Elastic:
+  - should be Google API
+- token.json - Token, refresh token, and scopes (can’t we just take the SCOPES variable in the code from this?)
+- See what Google data looks like again
+  - Description isn’t even a key unless it exists
+
+5. Test data and automated tests
+--------------------------------
+- create a testing data set
+  - Basic data entry into Google Calendar.
+  - Multiple calendars need to work into the API, so create a second and third test calendar and put some events on that
+- Write automated tests for all current features, and do TDD going forward
+  - Full backend tests, because these are easier to do comprehensively
+  - At least some very basic frontend unit tests (does component load, etc.)
+- Set it up so it doesn’t error out if no data is there. It should probably give a warning.
+
+6. Event imports and calendar updates
+-------------------------------------
+- All events get put onto a Google Calendar
+  - Side script to fill up the Google Calendar.
+- Look for some events in Chicago on Facebook and EXPORT them to my music calendar
+- Facebook event needs data parsing
+  - Facebook events - focus on the formatting
+  - Sour Cherry’s Facebook events as tests
+- You want, in the admin view, to tell it a Facebook group and tell it to pull events from that group automatically to the Google Calendar. From a Facebook page ID.
+- See if Google Calendar has a way to subscribe to the data stream
+- Flask backend: Figure out how to integrate multiple Calendar accounts on the same project
+  - Google Workspace with multiple accounts
+    - With one admin who has access to all calendars
+- Flask backend: Get name from email of organizer, and state the name
+  - Full name of organizer -> email API?
+- Google: Automatically publicize image attachments from certain calendars with Google Apps Script (so that we can hotlink images on our site; they’re by default not public)
+
+7. Elasticsearch integration and event storage
+----------------------------------------------
+- Get Elastic up and running again
+  - Had to use https???
+- Get ElasticSearch working with the app at all
+  - Create a connection from the code to the cluster with a config file
+  - Create index
+  - Add things to the index, query from the index
+    - Try to populate Elastic with some events using Python
+    - One test event was successfully added! Need to find out how to retrieve it now
+    - Try to get the data back in JSON form
+- Run Kibana, to inspect ElasticSearch cluster
+- Check on the ElasticSearch logic
+- Delete all ES documents
+- Make EACH event a DOCUMENT rather than shove them all in one document
+- Flask app that pulls data from that Google Calendar and stores it.
+  - Make the app put the data it gets from Google API into ES
+- App has one GET endpoint called /api, which is currently used to get all of Elasticsearch’s data at once (this method will need to be changed shortly)
+
+8. Development tools and Python practices
+-----------------------------------------
+- Switch from print() to logging.debug() for a more robust way to output information at runtime
+- Use the VS Code debugger to inspect more fully instead of printing limited debug information
+- Try to avoid module-level globals in Python unless necessary
+- Add ES and Kibana to the docker-compose config
+- There's a docker-compose.yml file in the root. Once things are working outside of Docker, shift over development to use containers
+
+9. Event listings and detail pages
+----------------------------------
+- React frontend that displays this information from the backend.
+  - Create basic data item display on frontend
+    - Facebook
+    - Instagram
+  - List events on a front page
+    - Desktop event list view
+  - React frontend/Flask backend: Each event needs a URL, and we need to make pages for each event.
+    - Show more details about an event
+    - Desktop event individual view
+  - Mobile view for both
+- Create styling for data items (possibly with Dad’s help)
+- Has a good look and feel (per Tara’s design)
+- Make the site mobile and desktop friendly
+- React frontend: Make it load more as you scroll down
+- Add a Canceled feature
+- Non-MVP: Postponed feature
+
+10. Search and calendar navigation
+----------------------------------
+- Frontend: To be able to search events through ElasticSearch and a frontend search engine
+  - You can also search for individual events on the site, past or present.
+  - Real basic front page search box
+  - Search tool that will find text in any upcoming events.
+  - Search filtering (by band, city, etc.)
+- Sort by date ascending - make a sort feature
+- React calendar that jumps to a specific date with days highlighted that have events
+
+11. Accounts and calendar subscriptions
+---------------------------------------
+- User login system
+  - Through Google
+- Admin login
+- Admin area: What calendars do you wanna subscribe to?
+- Make some kind of way so that someone could easily integrate THEIR calendar into whatever
+  - A guy makes an account
+  - You approve of it as the main admin
+  - They say: “Import my calendar” and it just works because of OAuth
+- Users to create their own curated calendar, that they could say “It’s MY calendar!”
+
+12. Additional event sources
+----------------------------
+- (Not MVP) Bands in Town - implement code for this
