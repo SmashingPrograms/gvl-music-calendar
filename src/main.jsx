@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   AudioLines,
   Upload,
+  Download,
   Search,
   ArrowUpDown,
   CalendarDays,
@@ -272,6 +273,9 @@ function Detail({ event: e, save, open, edit }) {
                 Original event <ArrowUpRight />
               </a>
             )}
+            <a className="border" href={`/api/shows/${e.id}.ics`} download>
+              <Download /> Download ICS
+            </a>
             {edit && (
               <button className="border" onClick={() => open("edit")}>
                 Edit show

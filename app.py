@@ -3,7 +3,7 @@ import os
 import re
 import secrets
 import sqlite3
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import click
@@ -18,6 +18,7 @@ from flask import (
     session,
     url_for,
 )
+from icalendar import Calendar, Event
 from werkzeug.exceptions import HTTPException
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -311,6 +312,46 @@ def create_app(directory=None):
                 result = {"error": "Could not import. Check the ICS format and dates."}
             results.append({"file": file.filename, **result})
         return results
+
+    @app.get("/api/shows/<int:key>.ics")
+    def download(key):
+        row = g.db.execute("SELECT uid, data FROM events WHERE id=?", (key,)).fetchone()
+        if not row:
+            abort(404, "Show not found.")
+        data = json.loads(row["data"])
+        calendar = Calendar()
+        calendar.add("prodid", "-//Greenville Music Calendar//EN")
+        calendar.add("version", "2.0")
+        show = Event()
+        show.add("uid", row["uid"])
+        show.add("dtstamp", datetime.now(UTC))
+        show.add("summary", data["title"])
+        for field in ("start", "end"):
+            value = datetime.fromisoformat(data[field])
+            if field == "end" and value == datetime.fromisoformat(data["start"]):
+                continue
+            show.add(
+                "dt" + field,
+                value.date()
+                if data["allDay"]
+                else value.replace(tzinfo=ZONE).astimezone(UTC),
+            )
+        location = data["address"] or data["venue"]
+        if data["city"] and data["city"] not in location:
+            location = ", ".join(filter(None, (location, data["city"])))
+        show.add("location", location)
+        show.add("description", data["description"])
+        show.add("url", data["source"] or url_for("home", key=key, _external=True))
+        status = {"Canceled": "CANCELLED", "Postponed": "TENTATIVE"}
+        show.add("status", status.get(data["status"], data["status"].upper()))
+        if data["status"] == "Postponed":
+            show["summary"] = "Postponed: " + data["title"]
+        calendar.add_component(show)
+        return app.response_class(
+            calendar.to_ical(),
+            mimetype="text/calendar",
+            headers={"Content-Disposition": f'attachment; filename="show-{key}.ics"'},
+        )
 
     @app.route("/api/shows/<int:key>", methods=["GET", "PUT", "DELETE"])
     def event(key):
