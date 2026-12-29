@@ -191,6 +191,13 @@ export function Account({ me, refresh, close }) {
       <p>Role · {me.user.role}</p>
       {admin ? (
         <>
+          <a
+            className="border"
+            style={{ marginBottom: 24 }}
+            href="/admin/google-calendar"
+          >
+            Add Google Calendar · Preview
+          </a>
           <h3>Contributor access</h3>
           <p>Contributors can upload files and edit all shows.</p>
           {users

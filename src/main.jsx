@@ -1,3 +1,4 @@
+import GoogleCalendar from "./GoogleCalendar";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -43,6 +44,7 @@ import {
 const path = location.pathname,
   id = path.match(/^\/shows\/(\d+)/)?.[1],
   code = path.split("/calendar/")[1];
+const googlePreview = path === "/admin/google-calendar";
 const saved = path === "/saved",
   venues = path === "/venues";
 const sorts = {
@@ -357,7 +359,7 @@ function App() {
         .catch((e) => err(e.message));
       return;
     }
-    if (venues || !me || (saved && !me.user)) return;
+    if (googlePreview || venues || !me || (saved && !me.user)) return;
     wait(true);
     const timer = setTimeout(() => fetchShows(0, seq), filters.q ? 180 : 0);
     return () => clearTimeout(timer);
@@ -423,7 +425,13 @@ function App() {
       <Header me={me} open={open} />
       <main className="shell">
         {error && <p role="alert">{error}</p>}
-        {id ? (
+        {googlePreview ? (
+          me.user?.role === "admin" ? (
+            <GoogleCalendar />
+          ) : (
+            <p>Administrator access required.</p>
+          )
+        ) : id ? (
           event && <Detail event={event} save={save} open={open} edit={edit} />
         ) : (
           <>

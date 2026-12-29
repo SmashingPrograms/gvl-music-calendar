@@ -25,7 +25,19 @@ test("Multi-file import, navigation, search, edit, and save", async ({
   await page.getByLabel("Username").fill("owner");
   await page.getByLabel("Password").fill("test-only-login");
   await page.getByText("Create account").click();
-  await page.getByRole("button", { name: "owner" }).waitFor();
+  await page.getByRole("button", { name: "owner" }).click();
+  await page.getByText("Add Google Calendar · Preview").click();
+  const input = page.getByLabel("Google Calendar URL or ID");
+  await input.fill(
+    "https://calendar.google.com/calendar/embed?src=shows%40group.calendar.google.com",
+  );
+  await page.getByText("Preview calendar").click();
+  await expect(
+    page.getByText("shows@group.calendar.google.com", { exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(input).toHaveValue("");
+  await page.goto("/");
   await page.getByRole("button", { name: "Import ICS" }).click();
   await page
     .locator("input[type=file]")

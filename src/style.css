@@ -914,3 +914,29 @@ input[type="checkbox"] {
     margin-bottom: 38px;
   }
 }
+.integration .detailbody {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.integration ol {
+  padding-left: 22px;
+  line-height: 1.55;
+}
+.integration li {
+  margin-bottom: 12px;
+}
+.integration form {
+  background: #19181c;
+  padding: 22px;
+  border-radius: 14px;
+  align-self: start;
+}
+.integration form span {
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.5;
+}
+@media (max-width: 740px) {
+  .integration .detailbody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -175,6 +175,12 @@ def create_app(directory=None):
             response.headers["Cache-Control"] = "no-store"
         return response
 
+    @app.get("/admin/google-calendar")
+    def google_calendar_preview():
+        if not g.user or g.user["role"] != "admin":
+            return redirect("/")
+        return home()
+
     @app.get("/")
     @app.get("/shows/<int:key>")
     @app.get("/calendar/<code>")
